@@ -1,14 +1,13 @@
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
 import 'package:go_router/go_router.dart';
 import '../../data/mock_data.dart';
 import '../../models/models.dart';
 import '../../services/app_state.dart';
 import '../../services/auth_service.dart';
-import '../../services/preferences_service.dart';
 import '../../theme/app_colors.dart';
 import '../../widgets/cards.dart';
 import '../../widgets/common_widgets.dart';
+import '../../widgets/reservation_dialogs.dart';
 
 class ClientShell extends StatefulWidget {
   const ClientShell({super.key, required this.child});
@@ -20,7 +19,13 @@ class ClientShell extends StatefulWidget {
 }
 
 class _ClientShellState extends State<ClientShell> {
-  static const _routes = ['/client', '/client/search', '/client/offers', '/client/profile'];
+  static const _routes = [
+    '/client',
+    '/client/reservations',
+    '/client/search',
+    '/client/offers',
+    '/client/profile',
+  ];
 
   int _indexForLocation(String location) {
     for (var i = _routes.length - 1; i >= 0; i--) {
@@ -38,10 +43,14 @@ class _ClientShellState extends State<ClientShell> {
     return Scaffold(
       body: widget.child,
       bottomNavigationBar: BottomNavigationBar(
+        type: BottomNavigationBarType.fixed,
         currentIndex: index,
         onTap: (i) => context.go(_routes[i]),
+        selectedItemColor: AppColors.primaryFixed,
+        unselectedItemColor: AppColors.textSecondary,
         items: const [
           BottomNavigationBarItem(icon: Icon(Icons.home_outlined), activeIcon: Icon(Icons.home), label: 'Inicio'),
+          BottomNavigationBarItem(icon: Icon(Icons.history), label: 'Reservas'),
           BottomNavigationBarItem(icon: Icon(Icons.search), label: 'Buscar'),
           BottomNavigationBarItem(icon: Icon(Icons.local_offer_outlined), activeIcon: Icon(Icons.local_offer), label: 'Ofertas'),
           BottomNavigationBarItem(icon: Icon(Icons.person_outline), activeIcon: Icon(Icons.person), label: 'Perfil'),
@@ -52,13 +61,7 @@ class _ClientShellState extends State<ClientShell> {
 }
 
 void _feedbackReserva(BuildContext context, Oferta oferta) {
-  final prefs = PreferencesService.instance;
-  if (prefs.sounds) SystemSound.play(SystemSoundType.click);
-  if (prefs.vibration) HapticFeedback.mediumImpact();
-  AppState.instance.reservarOferta(oferta);
-  ScaffoldMessenger.of(context).showSnackBar(
-    SnackBar(content: Text('Reservaste ${oferta.productoNombre}')),
-  );
+  confirmarReservaOferta(context, oferta);
 }
 
 class ClientHomeScreen extends StatelessWidget {
@@ -129,7 +132,7 @@ class ClientHomeScreen extends StatelessWidget {
                     ),
                   ),
                   const SizedBox(height: 24),
-                  SectionTitle(title: 'Ofertas relámpago', action: 'Ver todas', onAction: () => context.go('/client/offers')),
+                  SectionTitle(title: 'Ofertas relámpago', action: 'Ver todas', onAction: () => context.push('/client/all-offers')),
                   const SizedBox(height: 12),
                   SizedBox(
                     height: 150,
@@ -150,7 +153,7 @@ class ClientHomeScreen extends StatelessWidget {
                     ),
                   ),
                   const SizedBox(height: 24),
-                  SectionTitle(title: 'Bodegas populares', action: 'Ver todas'),
+                  SectionTitle(title: 'Bodegas populares', action: 'Ver todas', onAction: () => context.push('/client/all-stores')),
                   const SizedBox(height: 12),
                   SingleChildScrollView(
                     scrollDirection: Axis.horizontal,

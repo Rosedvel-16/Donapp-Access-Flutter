@@ -34,9 +34,13 @@ class _RegisterUserScreenState extends State<RegisterUserScreen> {
     AuthService.instance.register(
       email: _email.text,
       nombre: '${_nombres.text} ${_apellidos.text}'.trim(),
+      apellidos: _apellidos.text.trim(),
+      telefono: _telefono.text.trim(),
+      dni: _dni.text.trim(),
       role: UserRole.cliente,
     );
-    context.go('/client');
+    AuthService.instance.logout();
+    context.go('/verify-email?email=${Uri.encodeComponent(_email.text.trim())}');
   }
 
   @override
@@ -124,8 +128,11 @@ class _RegisterSellerScreenState extends State<RegisterSellerScreen> {
       nombre: 'Comerciante Demo',
       role: UserRole.comerciante,
       nombreTienda: _nombreNegocio.text,
+      direccionTienda: _direccion.text,
+      telefono: _telefono.text.trim(),
     );
-    context.go('/merchant');
+    AuthService.instance.logout();
+    context.go('/verify-email?email=${Uri.encodeComponent(_email.text.trim())}');
   }
 
   @override

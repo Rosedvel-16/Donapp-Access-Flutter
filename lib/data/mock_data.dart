@@ -191,4 +191,31 @@ abstract final class MockData {
       fecha: 'Hace 2 semanas',
     ),
   ];
+
+  static const productosCatalogo = [
+    'Pan integral',
+    'Arroz Extra',
+    'Leche Entera',
+    'Atún en Conserva',
+    'Aceite de Girasol',
+  ];
+
+  static List<Reserva> get reservasIniciales {
+    final now = DateTime.now();
+    return [
+      Reserva(
+        id: 'r-demo-1',
+        ofertaId: '2',
+        productoNombre: 'Leche Gloria 1L',
+        tiendaNombre: 'Bodega La Esquina',
+        tiendaId: 't2',
+        cantidad: 1,
+        estado: ReservaEstado.activa,
+        creadaEn: now.subtract(const Duration(minutes: 15)),
+        expiraEn: now.add(const Duration(hours: 1, minutes: 45)),
+        clienteNombre: 'Juan Pérez',
+        precioOferta: 2.8,
+      ),
+    ];
+  }
 }

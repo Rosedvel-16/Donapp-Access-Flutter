@@ -6,6 +6,8 @@ import '../../services/auth_service.dart';
 import '../../theme/app_colors.dart';
 import '../../widgets/cards.dart';
 import '../../widgets/common_widgets.dart';
+import '../client/client_extra_screens.dart';
+import 'merchant_extra_screens.dart';
 
 class MerchantShell extends StatefulWidget {
   const MerchantShell({super.key, required this.child});
@@ -17,21 +19,32 @@ class MerchantShell extends StatefulWidget {
 }
 
 class _MerchantShellState extends State<MerchantShell> {
+  static const _routes = ['/merchant', '/merchant/reservations', '/merchant/profile'];
+
+  int _indexForLocation(String location) {
+    for (var i = _routes.length - 1; i >= 0; i--) {
+      final route = _routes[i];
+      if (location == route || location.startsWith('$route/')) return i;
+    }
+    return 0;
+  }
+
   @override
   Widget build(BuildContext context) {
     final location = GoRouterState.of(context).matchedLocation;
-    final index = location == '/merchant/profile' ? 1 : 0;
+    final index = _indexForLocation(location);
 
     return Scaffold(
       body: widget.child,
       bottomNavigationBar: BottomNavigationBar(
+        type: BottomNavigationBarType.fixed,
         currentIndex: index,
-        onTap: (i) {
-          if (i == 0) context.go('/merchant');
-          if (i == 1) context.go('/merchant/profile');
-        },
+        onTap: (i) => context.go(_routes[i]),
+        selectedItemColor: AppColors.primaryFixed,
+        unselectedItemColor: AppColors.textSecondary,
         items: const [
           BottomNavigationBarItem(icon: Icon(Icons.storefront), label: 'Negocio'),
+          BottomNavigationBarItem(icon: Icon(Icons.history), label: 'Reservas'),
           BottomNavigationBarItem(icon: Icon(Icons.person), label: 'Perfil'),
         ],
       ),
@@ -182,83 +195,11 @@ class InventoryScreen extends StatelessWidget {
   }
 }
 
-class PublishLoteScreen extends StatefulWidget {
+class PublishLoteScreen extends StatelessWidget {
   const PublishLoteScreen({super.key});
 
   @override
-  State<PublishLoteScreen> createState() => _PublishLoteScreenState();
-}
-
-class _PublishLoteScreenState extends State<PublishLoteScreen> {
-  final _producto = TextEditingController(text: 'Pan integral');
-  final _precioNormal = TextEditingController(text: '5.00');
-  final _precioOferta = TextEditingController(text: '2.50');
-  final _cantidad = TextEditingController(text: '20');
-  final _vencimiento = TextEditingController(text: '2026-06-20');
-
-  void _publicar() {
-    final state = AppState.instance;
-    final producto = _producto.text.trim();
-    if (producto.isEmpty) return;
-
-    state.publishLote(
-      producto: producto,
-      precioNormal: double.tryParse(_precioNormal.text) ?? 0,
-      precioOferta: double.tryParse(_precioOferta.text),
-      cantidad: int.tryParse(_cantidad.text) ?? 0,
-      fechaVencimiento: _vencimiento.text.trim(),
-      categoriaId: state.categoriaForProduct(producto),
-    );
-
-    ScaffoldMessenger.of(context).showSnackBar(
-      const SnackBar(content: Text('Lote publicado — visible en ofertas del cliente')),
-    );
-    context.pop();
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    return Scaffold(
-      backgroundColor: AppColors.bg,
-      appBar: AppBar(leading: const DonappBackButton(), title: const Text('Publicar lote')),
-      body: SingleChildScrollView(
-        padding: const EdgeInsets.all(24),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Container(
-              height: 120,
-              width: double.infinity,
-              decoration: BoxDecoration(
-                color: AppColors.surface,
-                borderRadius: BorderRadius.circular(12),
-                border: Border.all(color: AppColors.inputStroke),
-              ),
-              child: const Column(
-                mainAxisAlignment: MainAxisAlignment.center,
-                children: [
-                  Icon(Icons.add_a_photo, color: AppColors.primaryFixed, size: 40),
-                  Text('Agregar imagen (demo)', style: TextStyle(color: AppColors.textSecondary)),
-                ],
-              ),
-            ),
-            const SizedBox(height: 20),
-            DonappTextField(label: 'Nombre del producto', controller: _producto),
-            const SizedBox(height: 12),
-            DonappTextField(label: 'Precio normal (S/)', controller: _precioNormal, keyboardType: TextInputType.number),
-            const SizedBox(height: 12),
-            DonappTextField(label: 'Precio oferta (S/)', controller: _precioOferta, keyboardType: TextInputType.number),
-            const SizedBox(height: 12),
-            DonappTextField(label: 'Cantidad', controller: _cantidad, keyboardType: TextInputType.number),
-            const SizedBox(height: 12),
-            DonappTextField(label: 'Fecha vencimiento (AAAA-MM-DD)', controller: _vencimiento),
-            const SizedBox(height: 24),
-            DonappPrimaryButton(label: 'Publicar oferta', onPressed: _publicar),
-          ],
-        ),
-      ),
-    );
-  }
+  Widget build(BuildContext context) => const PublishLoteStep1Screen();
 }
 
 class LoteDetailScreen extends StatefulWidget {
@@ -375,37 +316,101 @@ class MerchantProfileScreen extends StatelessWidget {
       backgroundColor: AppColors.bg,
       body: SafeArea(
         child: SingleChildScrollView(
-          padding: const EdgeInsets.all(20),
           child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              AvatarCircle(letter: 'B', size: 72),
-              const SizedBox(height: 12),
-              Text(session?.nombreTienda ?? 'Mi Bodega', style: const TextStyle(color: AppColors.textPrimary, fontSize: 22, fontWeight: FontWeight.bold)),
-              Text(session?.email ?? '', style: const TextStyle(color: AppColors.textSecondary)),
+              Padding(
+                padding: const EdgeInsets.fromLTRB(20, 48, 20, 0),
+                child: Row(
+                  children: [
+                    AvatarCircle(letter: 'B', size: 64),
+                    const SizedBox(width: 16),
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(session?.nombreTienda ?? 'Mi Bodega', style: const TextStyle(color: AppColors.textPrimary, fontSize: 20, fontWeight: FontWeight.bold)),
+                          Text(session?.email ?? '', style: const TextStyle(color: AppColors.textSecondary, fontSize: 13)),
+                          Text(session?.direccionTienda ?? '', style: const TextStyle(color: AppColors.textSecondary, fontSize: 13)),
+                          Text('Horario: ${session?.horarioTienda ?? ''}', style: const TextStyle(color: AppColors.textSecondary, fontSize: 13)),
+                        ],
+                      ),
+                    ),
+                  ],
+                ),
+              ),
               const SizedBox(height: 24),
-              ListTile(
-                leading: const Icon(Icons.inventory_2, color: AppColors.primaryFixed),
-                title: const Text('Inventario', style: TextStyle(color: AppColors.textPrimary)),
-                trailing: const Icon(Icons.chevron_right),
+              const Padding(
+                padding: EdgeInsets.symmetric(horizontal: 20),
+                child: Text('Mis ofertas', style: TextStyle(color: AppColors.textPrimary, fontSize: 15, fontWeight: FontWeight.bold)),
+              ),
+              const SizedBox(height: 10),
+              _ProfileMenuRow(
+                icon: Icons.local_offer_outlined,
+                title: 'Mis Ofertas',
                 onTap: () => context.push('/merchant/inventory'),
               ),
-              ListTile(
-                leading: const Icon(Icons.star_outline, color: AppColors.primaryFixed),
-                title: const Text('Valoraciones', style: TextStyle(color: AppColors.textPrimary)),
-                trailing: const Icon(Icons.chevron_right),
+              const SizedBox(height: 24),
+              const Padding(
+                padding: EdgeInsets.symmetric(horizontal: 20),
+                child: Text('Mi Actividad', style: TextStyle(color: AppColors.textPrimary, fontSize: 15, fontWeight: FontWeight.bold)),
+              ),
+              const SizedBox(height: 10),
+              const ValorarAppSection(),
+              const SizedBox(height: 24),
+              const Padding(
+                padding: EdgeInsets.symmetric(horizontal: 20),
+                child: Text('Configuración', style: TextStyle(color: AppColors.textPrimary, fontSize: 15, fontWeight: FontWeight.bold)),
+              ),
+              const SizedBox(height: 10),
+              _ProfileMenuRow(icon: Icons.accessibility_new, title: 'Accesibilidad', onTap: () => context.push('/client/accessibility')),
+              _ProfileMenuRow(icon: Icons.edit_outlined, title: 'Editar Tienda', onTap: () => context.push('/merchant/edit-store')),
+              _ProfileMenuRow(
+                icon: Icons.star_outline,
+                title: 'Valoraciones',
                 onTap: () => context.push('/merchant/reviews'),
               ),
-              ListTile(
-                leading: const Icon(Icons.logout, color: AppColors.error),
-                title: const Text('Cerrar sesión', style: TextStyle(color: AppColors.error)),
+              _ProfileMenuRow(
+                icon: Icons.logout,
+                title: 'Cerrar Sesión',
+                color: AppColors.error,
                 onTap: () {
                   AuthService.instance.logout();
                   context.go('/');
                 },
               ),
+              const SizedBox(height: 24),
             ],
           ),
         ),
+      ),
+    );
+  }
+}
+
+class _ProfileMenuRow extends StatelessWidget {
+  const _ProfileMenuRow({
+    required this.icon,
+    required this.title,
+    required this.onTap,
+    this.color,
+  });
+
+  final IconData icon;
+  final String title;
+  final VoidCallback onTap;
+  final Color? color;
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      margin: const EdgeInsets.symmetric(horizontal: 20, vertical: 0),
+      color: AppColors.surface,
+      child: ListTile(
+        leading: Icon(icon, color: color ?? AppColors.textSecondary),
+        title: Text(title, style: TextStyle(color: color ?? AppColors.textPrimary, fontSize: 14)),
+        trailing: Icon(Icons.chevron_right, color: color ?? AppColors.textSecondary),
+        onTap: onTap,
       ),
     );
   }

@@ -4,6 +4,7 @@ import '../../models/models.dart';
 import '../../services/auth_service.dart';
 import '../../theme/app_colors.dart';
 import '../../widgets/common_widgets.dart';
+import '../../widgets/reservation_dialogs.dart';
 
 class WelcomeScreen extends StatelessWidget {
   const WelcomeScreen({super.key});
@@ -94,6 +95,9 @@ class _LoginScreenState extends State<LoginScreen> {
   bool _loading = false;
 
   Future<void> _login() async {
+    final captchaOk = await showCaptchaDialog(context);
+    if (!captchaOk || !mounted) return;
+
     setState(() => _loading = true);
     try {
       final session = await AuthService.instance.login(_email.text, _pass.text);
@@ -294,6 +298,61 @@ class _RoleCard extends StatelessWidget {
               ),
             ],
           ],
+        ),
+      ),
+    );
+  }
+}
+
+class EmailVerificationScreen extends StatelessWidget {
+  const EmailVerificationScreen({super.key, required this.email});
+
+  final String email;
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      backgroundColor: AppColors.bg,
+      body: SafeArea(
+        child: Padding(
+          padding: const EdgeInsets.all(32),
+          child: Column(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              const Text('✉️', style: TextStyle(fontSize: 64)),
+              const SizedBox(height: 24),
+              const Text(
+                'Verifica tu correo',
+                style: TextStyle(color: AppColors.primaryFixed, fontSize: 24, fontWeight: FontWeight.bold),
+              ),
+              const SizedBox(height: 16),
+              Text(
+                'Enviamos un enlace a $email',
+                textAlign: TextAlign.center,
+                style: const TextStyle(color: AppColors.textSecondary, fontSize: 15),
+              ),
+              const SizedBox(height: 8),
+              const Text(
+                'Abre el enlace del correo y luego\nvuelve aquí para iniciar sesión.',
+                textAlign: TextAlign.center,
+                style: TextStyle(color: AppColors.textPrimary, fontSize: 14),
+              ),
+              const SizedBox(height: 40),
+              DonappPrimaryButton(
+                label: 'Ya verifiqué, ir al login',
+                onPressed: () => context.go('/login'),
+              ),
+              const SizedBox(height: 12),
+              DonappSecondaryButton(
+                label: 'Reenviar correo',
+                onPressed: () {
+                  ScaffoldMessenger.of(context).showSnackBar(
+                    const SnackBar(content: Text('Correo reenviado (demo)')),
+                  );
+                },
+              ),
+            ],
+          ),
         ),
       ),
     );

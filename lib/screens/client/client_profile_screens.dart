@@ -7,6 +7,8 @@ import '../../services/preferences_service.dart';
 import '../../theme/app_colors.dart';
 import '../../widgets/cards.dart';
 import '../../widgets/common_widgets.dart';
+import '../../widgets/reservation_dialogs.dart';
+import 'client_extra_screens.dart';
 
 class ClientProfileScreen extends StatelessWidget {
   const ClientProfileScreen({super.key});
@@ -36,7 +38,17 @@ class ClientProfileScreen extends StatelessWidget {
                           child: Column(
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
-                              Text(session?.nombre ?? 'Usuario', style: const TextStyle(color: AppColors.textPrimary, fontSize: 20, fontWeight: FontWeight.bold)),
+                              Row(
+                                children: [
+                                  IconButton(
+                                    padding: EdgeInsets.zero,
+                                    constraints: const BoxConstraints(),
+                                    icon: const Icon(Icons.edit_outlined, color: AppColors.textPrimary, size: 20),
+                                    onPressed: () => context.push('/client/edit-profile'),
+                                  ),
+                                ],
+                              ),
+                              Text(session?.nombreCompleto ?? 'Usuario', style: const TextStyle(color: AppColors.textPrimary, fontSize: 20, fontWeight: FontWeight.bold)),
                               Text(session?.email ?? '', style: const TextStyle(color: AppColors.textSecondary, fontSize: 13)),
                               Text('DNI: ${session?.dni ?? ''}', style: const TextStyle(color: AppColors.textSecondary, fontSize: 13)),
                             ],
@@ -52,20 +64,33 @@ class ClientProfileScreen extends StatelessWidget {
                     child: Row(
                       mainAxisAlignment: MainAxisAlignment.spaceAround,
                       children: [
-                        _StatItem(value: '${state.ofertasVistas}', label: 'Ofertas\nvistas'),
-                        _StatItem(value: '${state.reservasActivas}', label: 'Reservas\nactivas'),
-                        _StatItem(value: '${state.tiendasVisitadas.length}', label: 'Bodegas\nvisitadas'),
+                        _StatItem(value: '${state.ofertasAprovechadas}', label: 'Ofertas\naprovechadas'),
+                        Container(width: 1, height: 48, color: AppColors.textSecondary),
+                        _StatItem(value: 'S/ ${state.ahorroEsteMes.toStringAsFixed(0)}', label: 'Ahorro\neste mes'),
                       ],
                     ),
                   ),
                   const SizedBox(height: 24),
-                  _MenuTile(icon: Icons.accessibility_new, title: 'Accesibilidad', onTap: () => context.push('/client/accessibility')),
-                  _MenuTile(
-                    icon: Icons.notifications_outlined,
-                    title: 'Notificaciones',
-                    badge: unread > 0 ? '$unread' : null,
-                    onTap: () => context.push('/client/notifications'),
+                  Padding(
+                    padding: const EdgeInsets.symmetric(horizontal: 20),
+                    child: Text('Mi Cuenta', style: TextStyle(color: AppColors.textPrimary, fontSize: 15, fontWeight: FontWeight.bold)),
                   ),
+                  const SizedBox(height: 8),
+                  _MenuTile(icon: Icons.notifications_outlined, title: 'Notificaciones', badge: unread > 0 ? '$unread' : null, onTap: () => context.push('/client/notifications')),
+                  const SizedBox(height: 24),
+                  Padding(
+                    padding: const EdgeInsets.symmetric(horizontal: 20),
+                    child: Text('Mi Actividad', style: TextStyle(color: AppColors.textPrimary, fontSize: 15, fontWeight: FontWeight.bold)),
+                  ),
+                  const SizedBox(height: 10),
+                  const ValorarAppSection(),
+                  const SizedBox(height: 24),
+                  Padding(
+                    padding: const EdgeInsets.symmetric(horizontal: 20),
+                    child: Text('Configuración', style: TextStyle(color: AppColors.textPrimary, fontSize: 15, fontWeight: FontWeight.bold)),
+                  ),
+                  const SizedBox(height: 8),
+                  _MenuTile(icon: Icons.accessibility_new, title: 'Accesibilidad', onTap: () => context.push('/client/accessibility')),
                   _MenuTile(icon: Icons.help_outline, title: 'Ayuda', onTap: () => context.push('/client/help')),
                   _MenuTile(icon: Icons.description_outlined, title: 'Términos y condiciones', onTap: () => context.push('/client/terms')),
                   _MenuTile(
@@ -561,12 +586,7 @@ class StoreDetailScreen extends StatelessWidget {
                   (o) => OfferCard(
                     oferta: o,
                     compact: false,
-                    onReserve: () {
-                      state.reservarOferta(o);
-                      ScaffoldMessenger.of(context).showSnackBar(
-                        SnackBar(content: Text('Reservaste ${o.productoNombre}')),
-                      );
-                    },
+                    onReserve: () => confirmarReservaOferta(context, o),
                   ),
                 ),
               ],

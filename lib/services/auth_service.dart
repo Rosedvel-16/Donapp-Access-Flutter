@@ -28,13 +28,49 @@ class AuthService {
     required String email,
     required String nombre,
     required UserRole role,
+    String? apellidos,
+    String? telefono,
+    String? dni,
     String? nombreTienda,
+    String? direccionTienda,
   }) {
+    final parts = nombre.trim().split(' ');
+    final nombres = parts.isNotEmpty ? parts.first : nombre;
+    final ap = apellidos ?? (parts.length > 1 ? parts.sublist(1).join(' ') : '');
+
     _session = MockSession(
       email: email,
-      nombre: nombre,
+      nombre: nombres,
+      apellidos: ap,
       role: role,
+      dni: dni ?? '12345678',
+      telefono: telefono ?? '999888777',
       nombreTienda: nombreTienda ?? 'Mi Bodega',
+      direccionTienda: direccionTienda ?? 'Av. España 123, Trujillo',
+    );
+  }
+
+  void updateProfile({String? nombre, String? apellidos, String? telefono}) {
+    if (_session == null) return;
+    _session = _session!.copyWith(
+      nombre: nombre,
+      apellidos: apellidos,
+      telefono: telefono,
+    );
+  }
+
+  void updateTiendaInfo({
+    String? nombreTienda,
+    String? direccionTienda,
+    String? horarioTienda,
+    String? referenciaTienda,
+  }) {
+    if (_session == null) return;
+    _session = _session!.copyWith(
+      nombreTienda: nombreTienda,
+      direccionTienda: direccionTienda,
+      horarioTienda: horarioTienda,
+      referenciaTienda: referenciaTienda,
     );
   }
 

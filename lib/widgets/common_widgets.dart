@@ -91,6 +91,7 @@ class DonappTextField extends StatelessWidget {
     this.obscure = false,
     this.keyboardType,
     this.maxLines = 1,
+    this.enabled = true,
   });
 
   final String label;
@@ -100,6 +101,7 @@ class DonappTextField extends StatelessWidget {
   final bool obscure;
   final TextInputType? keyboardType;
   final int maxLines;
+  final bool enabled;
 
   @override
   Widget build(BuildContext context) {
@@ -121,6 +123,7 @@ class DonappTextField extends StatelessWidget {
           obscureText: obscure,
           keyboardType: keyboardType,
           maxLines: maxLines,
+          enabled: enabled,
           style: const TextStyle(color: AppColors.textPrimary),
           decoration: InputDecoration(hintText: hint),
         ),
